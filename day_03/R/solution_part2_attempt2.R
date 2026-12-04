@@ -24,25 +24,9 @@ if(length(parsed_input[[1]] |> unlist()) !=
   stop("non rectangular matrix, each row does not have same length")
 }
 
-get_rot_mat=function(theta){
-  matrix(c(cos(theta),sin(theta),
-           -sin(theta),cos(theta)),nrow=2,byrow=TRUE)
-  
-  matrix(c(1,0,
-           0,-1),byrow = TRUE,nrow=2)
-}
-
-rotate_across_central_point = function(coords,theta, 
-                                       center=c((n_rows+1)/2,(n_cols+1)/2)){
-  R = get_rot_mat(theta)
-  # ((x,y) - (x_center,y_center)) %*% R + (x_center,y_center) 
-  (coords - center) %*%  R + center
-}
-
 # represent input as binary matrix
 # 1 if `#` and 0 if `.` 
 zero_mat = matrix(0, nrow = n_rows, ncol = n_cols)
-
 bin_mat = zero_mat
 for(r in 1:n_rows){
   bin_mat[r , which(parsed_input[[r]]$row == "#") ] <-  1 
@@ -101,7 +85,6 @@ for(o in 1:n_ones){
           # b - a + c - a  = d - a
           # for a unit square on the upper right quadrant
           # (1,0) - (0,0) + (0,1) - (0,0) = (1,1) - (0,0)
-          
           d_minus_a = vector_from_new_origin[all_combos[c,1],] + 
             vector_from_new_origin[all_combos[c,2],]
           d = d_minus_a + one_indices[o,]
