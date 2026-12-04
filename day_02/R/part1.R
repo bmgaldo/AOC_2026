@@ -11,6 +11,8 @@ input <- read.csv("day_02/input/input.txt", header = FALSE) |>
 input_vec = input |> strsplit(split = "") |> unlist()
 
 start_point = "r"
+
+# append starting point to seq
 input_vec = c(start_point, input_vec)
 
 count_number_of_steps = function(start,end){
