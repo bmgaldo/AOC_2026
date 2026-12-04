@@ -1,17 +1,20 @@
 
-# testssss
+# tests
 # input = "roygbv" # 11
 # input = "vbgyor" # 30
 # input = "vvvvvv" # 35
+# input = "vrvbvg" 33
+# input = "groovyyoyo" 55
+# input = "roygbvroygbvroygbv" 103
 
 input <- read.csv("day_02/input/input.txt", header = FALSE) |>
-  as.character()
+ as.character()
 
 # R idiosyncrasy, turn a singular string to a vector of characters
 input_vec = input |> strsplit(split = "") |> unlist()
 
+# PART 1 
 start_point = "r"
-
 # append starting point to seq
 input_vec = c(start_point, input_vec)
 
@@ -39,8 +42,18 @@ calc_total_distance = function(instructions){
   return(total_dist)
 }
 
-calc_total_distance(input_vec) |> print()
+calc_total_distance(input_vec) |>
+  print()
 
-data.frame(number = c(1:6), 
+# PART 2
+dictionary = data.frame(number = c(7,2:6), 
            color = c("r","o","y","g","b","v"))
+
+result = data.frame(color = input_vec) |> 
+  dplyr::left_join(dictionary,by="color") |> 
+  dplyr::arrange(desc(number)) |> 
+  dplyr::pull(color) |> 
+  calc_total_distance()
+
+print(result)
   
