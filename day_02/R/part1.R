@@ -28,12 +28,19 @@ count_number_of_steps = function(start,end){
   return(distance_traveled)
 }
 
-n = length(input_vec)
 
-total_dist = 0
-for(i in 1:(n-1)){
-  total_dist = total_dist + 
-    count_number_of_steps(input_vec[i],input_vec[i+1])
+calc_total_distance = function(instructions){
+  n = length(instructions)
+  total_dist = 0
+  for(i in 1:(n-1)){
+    total_dist = total_dist + 
+      count_number_of_steps(instructions[i],instructions[i+1])
+  }
+  return(total_dist)
 }
 
-print(total_dist)
+calc_total_distance(input_vec) |> print()
+
+data.frame(number = c(1:6), 
+           color = c("r","o","y","g","b","v"))
+  
