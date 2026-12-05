@@ -40,62 +40,74 @@ n_squares = 0
 vertices = list()
 
 for(o in 1:n_ones){
-  row_idx = one_indices[o,1]
-  col_idx = one_indices[o,2]
   
-  distances = apply(one_indices,1,function(x)(
-    ((x[1] - one_indices[o,1])^2 + (x[2] - one_indices[o,2])^2)
-  ))
+  # square will have 4 vertices, with adjacent vetrices being equidistnact
+  # a b
+  # c d
   
-  # a  b
-  # c  d
+  a     <- one_indices[o, ]
+  
+  diffs_from_a   <- cbind(one_indices[,1] - a[1],one_indices[,2] - a[2])
+  # equivalent to setting vertex a as origin
+  
+  dist_sq <- rowSums(diffs_from_a^2) 
+  
   # a - b must be orthogonal to a - c
   # a - d must be on the identity line
-  # mag(a - b) ==  mag(a - c) == mag(c - d)
   
-  vector_from_new_origin = one_indices
-  for(i in 1:n_ones){
-    vector_from_new_origin[i,] = one_indices[i,] - one_indices[o,]
-  }
-  
-  dist_freq = table(distances)
+  # count how frequently square distances occur
+  dist_freq = table(dist_sq) 
+  # how many unique distances
   n_dists <- dist_freq |> length()
-
+  
   for(dist_idx in 1:n_dists){
     
     if(dist_freq[dist_idx] > 1){
       
-      # get all unique combos of vertices b and c
-      vertices_bc = which(distances == as.numeric(names(dist_freq[dist_idx])))
-      n_verts = length(vertices_bc)
-      all_combos = expand.grid(vertices_bc, vertices_bc)
-      all_combos = all_combos[all_combos[,1]<all_combos[,2],] # unique-ify
+      # b and c must be equidistant from a
+      # get all unique possible combos of vertices b and c for this distance
+      vertices_bc = which(dist_sq == as.numeric(names(dist_freq[dist_idx])))
+      
+      # this get all permutations
+      all_combos = expand.grid(vertices_bc, vertices_bc) 
+      
+      # unique-ify so we get all combos instead
+      all_combos = all_combos[all_combos[,1]<all_combos[,2],] 
       
       n_combos = nrow(all_combos)
       
       for(c in 1:n_combos){
         
-        dotprod = sum(vector_from_new_origin[all_combos[c,1],] * 
-                        vector_from_new_origin[all_combos[c,2],])
-        # to be a square, a - b must be orthogonal to a - c
+        # to be a square, b-a must be orthogonal to c-a
+        dotprod = sum(diffs_from_a [all_combos[c,1],] * 
+                        diffs_from_a [all_combos[c,2],])
+        
         orthogonal = (dotprod == 0)
         
         if(orthogonal){
           # now what is d's coordinate?
-          # b - a + c - a  = d - a
+          # (b - a) + (c - a)  = (d - a)
+          # for example
           # for a unit square on the upper right quadrant
           # (1,0) - (0,0) + (0,1) - (0,0) = (1,1) - (0,0)
-          d_minus_a = vector_from_new_origin[all_combos[c,1],] + 
-            vector_from_new_origin[all_combos[c,2],]
-          d = d_minus_a + one_indices[o,]
-          final_test = sum(apply(one_indices,1,function(x) all(x == d)))
-          if(final_test){
+          
+          # d =  (b - a) + (c - a) + a
+          d = diffs_from_a[all_combos[c,1],] + 
+            diffs_from_a[all_combos[c,2],] + 
+            one_indices[o,]
+          
+          if(d[1] >= 1 && d[1] <= n_rows && d[2] >= 1 && d[2] <= n_cols){
+            d_is_1 =  bin_mat[d[1], d[2]] == 1 
+          } else {
+            d_is_1 = FALSE
+          }
+          
+          if(d_is_1){
             
             vertices_for_this_square = c(paste(one_indices[o,],collapse=","),
                                          paste(one_indices[all_combos[c,1],],collapse = ","),
                                          paste(one_indices[all_combos[c,2],],collapse = ","),
                                          paste(d,collapse = ","))
-            
             n_non_unique_squares = length(vertices)
             vertices[[n_non_unique_squares+1]] <- vertices_for_this_square
           }
